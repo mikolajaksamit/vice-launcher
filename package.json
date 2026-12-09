@@ -1,0 +1,13 @@
+{
+  "name": "vice-launcher",
+  "version": "0.1.0",
+  "description": "Vice Launcher: ekran startowy w klimacie Vice City dla telewizorów Samsung (moduł TizenBrew).",
+  "packageType": "app",
+  "appName": "Vice Launcher",
+  "appPath": "app/index.html",
+  "serviceFile": "service/service.js",
+  "keys": ["ColorF0Red", "ColorF1Green", "ColorF2Yellow", "ColorF3Blue", "ChannelUp", "ChannelDown"],
+  "files": ["app/", "service/"],
+  "keywords": ["tizenbrew"],
+  "license": "MIT"
+}

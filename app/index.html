@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, initial-scale=1, user-scalable=no">
+<title>Vice Launcher</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="stage">
+    <!-- ===== niebo ===== -->
+    <div id="bg"></div>
+    <div id="sky-day" class="sky"></div>
+    <div id="sky-night" class="sky"><div id="stars"></div></div>
+    <div id="moon"></div>
+    <div id="sun-glow"></div>
+    <div id="sun"></div>
+    <div id="clouds"></div>
+    <div id="overcast"></div>
+    <div id="sea"><div id="sea-day"></div><div id="sea-night"></div></div>
+    <svg id="palms" viewBox="0 0 1920 1080" preserveAspectRatio="none" aria-hidden="true">
+      <g fill="#14061f">
+        <path d="M1640 1080 C1650 900 1680 760 1730 640 L1745 646 C1700 770 1672 905 1668 1080 Z"/>
+        <path d="M1738 640 C1660 600 1580 610 1520 660 C1600 630 1670 635 1735 655 Z"/>
+        <path d="M1738 640 C1680 560 1600 530 1530 545 C1610 560 1680 600 1732 650 Z"/>
+        <path d="M1738 640 C1740 560 1710 500 1660 470 C1700 520 1722 580 1728 645 Z"/>
+        <path d="M1738 640 C1800 570 1870 555 1930 575 C1860 585 1800 610 1745 652 Z"/>
+        <path d="M1738 640 C1820 620 1880 650 1920 700 C1860 670 1800 655 1742 655 Z"/>
+        <path d="M1738 640 C1790 590 1800 530 1790 480 C1770 540 1755 590 1730 640 Z"/>
+      </g>
+      <g fill="#1b0828">
+        <path d="M1480 1080 C1485 960 1500 870 1530 800 L1540 804 C1514 875 1500 960 1498 1080 Z"/>
+        <path d="M1535 800 C1480 770 1420 775 1380 810 C1440 790 1490 795 1532 812 Z"/>
+        <path d="M1535 800 C1500 745 1450 725 1400 735 C1455 750 1500 775 1530 810 Z"/>
+        <path d="M1535 800 C1590 755 1640 750 1690 770 C1630 775 1585 790 1540 812 Z"/>
+        <path d="M1535 800 C1600 790 1640 815 1670 850 C1625 828 1580 815 1538 812 Z"/>
+        <path d="M1535 800 C1545 745 1530 700 1505 675 C1520 715 1528 760 1528 805 Z"/>
+      </g>
+    </svg>
+    <div id="rain"></div>
+    <div id="snow"></div>
+    <div id="flash"></div>
+    <div id="bg-glow"></div>
+
+    <!-- ===== interfejs ===== -->
+    <div id="ui">
+      <header>
+        <div class="left">
+          <div id="greeting"></div>
+          <div id="weather-line"></div>
+          <div id="forecast" class="forecast"></div>
+        </div>
+        <div id="topbar">
+          <div class="tb-btn" data-act="settings">⚙ Ustawienia</div>
+          <div class="tb-btn" data-act="phone">📱 Wyślij z telefonu</div>
+        </div>
+        <div class="time-block">
+          <div id="clock"></div>
+          <div id="date"></div>
+        </div>
+      </header>
+
+      <main>
+        <div id="title"></div>
+        <div id="subtitle"></div>
+      </main>
+
+      <div id="rows-viewport"><div id="rows"></div></div>
+
+      <footer id="legend">
+        <span><i class="k red"></i><b id="lg-red">Przypnij</b></span>
+        <span><i class="k green"></i>Ustawienia</span>
+        <span><i class="k yellow"></i><b id="lg-yellow">Kolejność</b></span>
+        <span><i class="k blue"></i>Odśwież</span>
+      </footer>
+    </div>
+
+    <!-- ===== wygaszacz ===== -->
+    <div id="saver">
+      <div id="saver-clock"></div>
+      <div id="saver-date"></div>
+      <div id="saver-weather"></div>
+      <div id="saver-forecast" class="forecast"></div>
+    </div>
+
+    <div id="panel-wrap"><div id="panel"></div></div>
+    <div id="toast"></div>
+    <div id="sim"></div>
+  </div>
+
+  <script src="vendor/qrcode.js"></script>
+  <script src="js/sky.js"></script>
+  <script src="js/weather.js"></script>
+  <script src="js/sounds.js"></script>
+  <script src="js/platform.js"></script>
+  <script src="js/launcher.js"></script>
+</body>
+</html>
