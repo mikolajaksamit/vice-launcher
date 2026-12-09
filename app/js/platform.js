@@ -13,7 +13,7 @@ var Platform = (function () {
   var IS_TV = HAS_TIZEN || /Tizen|SMART-TV/i.test(navigator.userAgent);
   var SERVICE = 'http://127.0.0.1:8086';
   var TB_SOCKET = 'ws://localhost:8081';
-  var TB = { GetModules: 4, LaunchModule: 5 };
+  var TB = { GetModules: 4, LaunchModule: 5, ModuleAction: 10 };
   var serviceUp = false;
 
   // Aplikacje widoczne dla użytkownika: ID ze sklepu (10 znaków + nazwa),
@@ -121,6 +121,21 @@ var Platform = (function () {
     }, null, 5000).then(function (ok) { if (!ok) throw new Error('TizenBrew nie odpowiada'); });
   }
 
+  // np. "gh/mikolajaksamit/vice-launcher" — z adresu, pod którym TizenBrew serwuje moduł
+  function selfModuleName() {
+    var m = /\/module\/([^/]+)\//.exec(location.pathname);
+    return m ? decodeURIComponent(m[1]) : 'gh/mikolajaksamit/vice-launcher';
+  }
+
+  // Ustawia (lub czyści) moduł uruchamiany automatycznie przez TizenBrew.
+  function setAutoLaunch(on) {
+    if (!IS_TV) return Promise.resolve('mock');
+    return tbSocket(function (s, finish) {
+      s.send(JSON.stringify({ type: TB.ModuleAction, payload: { action: 'autolaunch', module: on ? selfModuleName() : '' } }));
+      setTimeout(function () { finish(true); }, 500);
+    }, null, 5000).then(function (ok) { if (!ok) throw new Error('TizenBrew nie odpowiada'); });
+  }
+
   function exit() {
     if (!IS_TV) return;
     try { window.close(); } catch (e) {}
@@ -130,7 +145,7 @@ var Platform = (function () {
   return {
     isTV: IS_TV, listApps: listApps, launchApp: launchApp, sendKey: sendKey,
     openInBrowser: openInBrowser, iconUrl: iconUrl, serviceInfo: serviceInfo, inbox: inbox,
-    listModules: listModules, launchModule: launchModule, exit: exit,
+    listModules: listModules, launchModule: launchModule, exit: exit, setAutoLaunch: setAutoLaunch,
     serviceUp: function () { return serviceUp; }
   };
 })();
