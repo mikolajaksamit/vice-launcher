@@ -1,6 +1,6 @@
 {
   "name": "vice-launcher",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Vice Launcher: ekran startowy w klimacie Vice City dla telewizorów Samsung (moduł TizenBrew).",
   "packageType": "app",
   "appName": "Vice Launcher",
