@@ -111,13 +111,20 @@
     function semver(t) { return t.replace(/^v/, '').split('.').map(function (n) { return +n || 0; }); }
     function newer(a, b) { for (var i = 0; i < 3; i++) { if (a[i] !== b[i]) return a[i] > b[i]; } return false; }
     if (location.pathname.indexOf('/module/') !== 0) return load('');
-    setTimeout(function () { load(''); }, 4000);
+    setTimeout(function () { load(''); }, 6000);
     fetch('https://api.github.com/repos/' + REPO + '/tags', { cache: 'no-store' })
       .then(function (r) { return r.json(); })
       .then(function (tags) {
-        var best = null;
-        tags.forEach(function (t) { if (/^v\d+\.\d+\.\d+$/.test(t.name) && (!best || newer(semver(t.name), semver(best)))) best = t.name; });
-        load(best ? 'https://cdn.jsdelivr.net/gh/' + REPO + '@' + best + '/app/' : '');
+        // od najnowszej; nowy tag pojawia się w jsDelivr z kilkuminutowym opóźnieniem,
+        // więc bierzemy pierwszą wersję, która już jest dostępna
+        var list = tags.map(function (t) { return t.name; }).filter(function (n) { return /^v\d+\.\d+\.\d+$/.test(n); })
+          .sort(function (a, b) { return newer(semver(a), semver(b)) ? -1 : 1; }).slice(0, 3);
+        (function tryNext() {
+          if (!list.length) return load('');
+          var base = 'https://cdn.jsdelivr.net/gh/' + REPO + '@' + list.shift() + '/app/';
+          fetch(base + 'js/launcher.js', { method: 'HEAD' })
+            .then(function (r) { if (r.ok) load(base); else tryNext(); }, tryNext);
+        })();
       })
       .catch(function () { load(''); });
   })();
