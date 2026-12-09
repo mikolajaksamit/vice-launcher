@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=1920, initial-scale=1, user-scalable=no">
 <title>Vice Launcher</title>
-<link rel="stylesheet" href="style.css">
+<style>html,body{background:#12041f;margin:0}</style>
 </head>
 <body>
   <div id="stage">
@@ -88,11 +88,39 @@
     <div id="sim"></div>
   </div>
 
-  <script src="vendor/qrcode.js"></script>
-  <script src="js/sky.js"></script>
-  <script src="js/weather.js"></script>
-  <script src="js/sounds.js"></script>
-  <script src="js/platform.js"></script>
-  <script src="js/launcher.js"></script>
+  <script>
+  /* Ładowacz: na TV pobiera pliki z jsDelivr pod NUMEREM najnowszej wersji (tag na GitHubie).
+     Takie adresy są niezmienne, więc poprawki docierają od razu, bez czyszczenia pamięci CDN.
+     Gdy coś zawiedzie — ładuje kopię serwowaną przez TizenBrew. W podglądzie: pliki lokalne. */
+  (function () {
+    var REPO = 'mikolajaksamit/vice-launcher';
+    var FILES = ['vendor/qrcode.js', 'js/sky.js', 'js/weather.js', 'js/sounds.js', 'js/platform.js', 'js/launcher.js'];
+    var done = false;
+    function load(base) {
+      if (done) return; done = true;
+      window.VL_BASE = base;
+      var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = base + 'style.css';
+      document.head.appendChild(css);
+      var i = 0;
+      (function next() {
+        if (i >= FILES.length) return;
+        var s = document.createElement('script'); s.src = base + FILES[i++];
+        s.onload = next; s.onerror = next; document.body.appendChild(s);
+      })();
+    }
+    function semver(t) { return t.replace(/^v/, '').split('.').map(function (n) { return +n || 0; }); }
+    function newer(a, b) { for (var i = 0; i < 3; i++) { if (a[i] !== b[i]) return a[i] > b[i]; } return false; }
+    if (location.pathname.indexOf('/module/') !== 0) return load('');
+    setTimeout(function () { load(''); }, 4000);
+    fetch('https://api.github.com/repos/' + REPO + '/tags', { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (tags) {
+        var best = null;
+        tags.forEach(function (t) { if (/^v\d+\.\d+\.\d+$/.test(t.name) && (!best || newer(semver(t.name), semver(best)))) best = t.name; });
+        load(best ? 'https://cdn.jsdelivr.net/gh/' + REPO + '@' + best + '/app/' : '');
+      })
+      .catch(function () { load(''); });
+  })();
+  </script>
 </body>
 </html>
