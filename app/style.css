@@ -36,10 +36,10 @@ html, body { width: 100%; height: 100%; background: #000; overflow: hidden;
   transition: opacity 2s ease; }
 .cloud { position: absolute; left: 0; border-radius: 50%;
   background: radial-gradient(ellipse at 50% 60%, var(--cloud) 0%, rgba(255,255,255,0) 68%);
-  opacity: .85; animation: drift linear infinite; }
+  opacity: .85; animation: drift linear infinite; will-change: transform; }
 @keyframes drift { from { transform: translateX(-900px); } to { transform: translateX(2000px); } }
 #overcast { position: absolute; left: 0; right: 0; top: 0; height: 907px; opacity: 0;
-  background: linear-gradient(180deg, #4a4658, #7c7488); mix-blend-mode: multiply; transition: opacity 2s ease; }
+  background: linear-gradient(180deg, rgba(40,36,56,.75), rgba(90,84,104,.6)); transition: opacity 2s ease; }
 
 #sea { position: absolute; left: 0; right: 0; top: 907px; bottom: 0;
   background: repeating-linear-gradient(180deg, rgba(255,120,180,.18) 0 2px, transparent 2px 14px),
@@ -54,7 +54,7 @@ html, body { width: 100%; height: 100%; background: #000; overflow: hidden;
 /* deszcz, śnieg, burza, mgła — włączane klasą na #stage */
 #rain, #snow { position: absolute; left: 0; right: 0; top: -1080px; height: 2160px; display: none; pointer-events: none; }
 #rain { background: repeating-linear-gradient(100deg, transparent 0 22px, rgba(200,220,255,.28) 22px 24px, transparent 24px 61px);
-  animation: fall .45s linear infinite; }
+  animation: fall .45s linear infinite; will-change: transform; }
 #snow { top: 0; height: 1080px; overflow: hidden; }
 .flake { position: absolute; top: -20px; border-radius: 50%; background: #fff; box-shadow: 0 0 6px rgba(255,255,255,.8);
   animation: snowfall linear infinite; will-change: transform; }
@@ -66,13 +66,13 @@ html, body { width: 100%; height: 100%; background: #000; overflow: hidden;
 .wx-storm #flash { animation: lightning 9s infinite; }
 @keyframes lightning { 0%, 91%, 93%, 95%, 100% { opacity: 0; } 92% { opacity: .55; } 94% { opacity: .3; } }
 .wx-fog #overcast { background: linear-gradient(180deg, rgba(220,215,235,.2), rgba(230,225,240,.85));
-  mix-blend-mode: normal; opacity: .75 !important; }
+  opacity: .75 !important; }
 
 #bg-glow { position: absolute; left: -300px; bottom: -500px; width: 1500px; height: 1000px;
-  background: radial-gradient(closest-side, var(--accent), transparent); opacity: .4; transition: background .6s ease; }
+  background: radial-gradient(closest-side, var(--accent), transparent); opacity: .4; }
 
 /* =================== INTERFEJS =================== */
-#ui { position: absolute; top: 0; right: 0; bottom: 0; left: 0; transition: opacity 1.2s ease; }
+#ui { position: absolute; top: 0; right: 0; bottom: 0; left: 0; transition: opacity 1.2s ease; will-change: opacity; }
 
 header { position: absolute; top: 60px; left: 110px; right: 110px; height: 200px; }
 header .left { position: absolute; left: 0; top: 0; }
@@ -103,17 +103,17 @@ main { position: absolute; left: 110px; right: 110px; top: 290px; }
 
 /* rzędy kafelków */
 #rows-viewport { position: absolute; left: 0; right: 0; top: 440px; bottom: 84px; overflow: hidden; }
-#rows { position: absolute; left: 110px; right: 0; top: 0; transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+#rows { position: absolute; left: 110px; right: 0; top: 0; transition: transform .25s cubic-bezier(.2,.8,.2,1); will-change: transform; }
 .row { height: 300px; transition: opacity .3s ease; }
 .row.above { opacity: 0; }
 .row.below { opacity: .55; }
 .row-label { font-size: 28px; font-weight: 800; font-style: italic; letter-spacing: 1px; color: #7ff3ff;
   text-shadow: 0 0 12px rgba(0, 230, 255, .6), 0 2px 6px rgba(0,0,0,.6); margin-bottom: 18px; height: 34px; }
-.row-tiles { display: flex; transition: transform .3s cubic-bezier(.2,.8,.2,1); }
+.row-tiles { display: flex; transition: transform .22s cubic-bezier(.2,.8,.2,1); will-change: transform; }
 
 .tile { flex: 0 0 auto; width: 320px; height: 190px; margin-right: 40px; border-radius: 24px;
   position: relative; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,.45);
-  transform: scale(.94); transition: transform .22s ease, box-shadow .22s ease; }
+  transform: scale(.94); transition: transform .15s ease; }
 .tile::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0;
   background: linear-gradient(160deg, rgba(255,255,255,.2), transparent 45%); }
 .tile .glyph { position: absolute; top: 20px; left: 26px; font-size: 60px; line-height: 1; z-index: 1; }
@@ -180,3 +180,14 @@ main { position: absolute; left: 110px; right: 110px; top: 290px; }
 #sim { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,.6);
   padding: 8px 22px; border-radius: 12px; font-size: 22px; color: #7ff3ff; display: none; white-space: nowrap; }
 #sim.on { display: block; }
+
+/* =================== TRYB LEKKI (słabszy procesor TV) =================== */
+.lite .cloud { animation: none; }
+.lite .cloud:nth-child(2n) { transform: translateX(900px); }
+.lite .cloud:nth-child(3n) { transform: translateX(1500px); }
+.lite .flake:nth-child(n+31) { display: none; }
+.lite #flash { display: none; }
+.lite .tile::after { display: none; }
+.lite .row.below { opacity: .55; transition: none; }
+.lite #clock { filter: none; }
+.lite #bg-glow { display: none; }

@@ -7,7 +7,7 @@
 
   /* =================== stan (zapisywany w TV) =================== */
   var STORE_KEY = 'vicelauncher.v1';
-  var DEFAULT_SETTINGS = { sounds: true, saver: 5, ps5: 'KEY_HDMI2', weatherFx: true, autostart: false };
+  var DEFAULT_SETTINGS = { sounds: true, saver: 5, ps5: 'KEY_HDMI2', weatherFx: true, autostart: false, effects: Platform.isTV ? 'lite' : 'full' };
   var state = { favorites: null, recent: [], hidden: [], settings: {} };
   try {
     var saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
@@ -308,6 +308,8 @@
       { label: 'Dźwięki', key: 'sounds', values: [true, false], value: function () { return state.settings.sounds ? 'Włączone' : 'Wyłączone'; } },
       { label: 'Wygaszacz ekranu', key: 'saver', values: [5, 10, 15, 0], value: function () { return state.settings.saver ? 'Po ' + state.settings.saver + ' min' : 'Wyłączony'; } },
       { label: 'PlayStation 5 podłączone do', key: 'ps5', values: ['KEY_HDMI1', 'KEY_HDMI2', 'KEY_HDMI3', 'KEY_HDMI4'], value: function () { return state.settings.ps5.replace('KEY_HDMI', 'HDMI '); } },
+      { label: 'Efekty (płynność)', key: 'effects', values: ['lite', 'full'],
+        value: function () { return state.settings.effects === 'lite' ? 'Lekkie — szybsze' : 'Pełne'; } },
       { label: 'Pogoda na niebie', key: 'weatherFx', values: [true, false], value: function () { return state.settings.weatherFx ? 'Włączona' : 'Wyłączona'; } },
       { label: 'Ukryte aplikacje (' + state.hidden.length + ')', action: function () {
           state.hidden = []; save(); render(); toast('Przywrócono ukryte aplikacje'); closePanel(); }, actionLabel: 'Pokaż wszystkie' },
@@ -460,6 +462,7 @@
   }
 
   function applySettings() {
+    stage.classList.toggle('lite', state.settings.effects === 'lite');
     Sounds.setEnabled(state.settings.sounds);
     Sky.setEnabled(state.settings.weatherFx);
     render();
@@ -619,6 +622,7 @@
 
   /* =================== start =================== */
   Sky.init();
+  stage.classList.toggle('lite', state.settings.effects === 'lite');
   Sounds.setEnabled(state.settings.sounds);
   Sky.setEnabled(state.settings.weatherFx);
   tickClock();
