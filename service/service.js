@@ -26,7 +26,7 @@
  *     POST /api/open      { url }  → przeglądarka TV
  *     GET  /api/icon?path=  ikona aplikacji z systemu plików TV
  */
-(function viceService() {
+function viceService() {
   'use strict';
 
   var http = require('http');
@@ -117,7 +117,8 @@
     return { send: function (t) { frame(buf(String(t), 'utf8'), 1); }, close: function () { sock.end(); } };
   }
 
-  var remote = { sock: null, ready: false, queue: [] };
+  // state: idle | waiting (TV pyta o zgodę) | ready | denied | error
+  var remote = { sock: null, ready: false, queue: [], state: 'idle', since: 0 };
   function remoteUrl() {
     var u = 'wss://127.0.0.1:8002/api/v2/channels/samsung.remote.control?name=' + buf('Vice Launcher').toString('base64');
     return config.remoteToken ? u + '&token=' + config.remoteToken : u;
@@ -136,18 +137,30 @@
   // Przy pierwszym użyciu TV zapyta „Zezwolić Vice Launcher?” — wystarczy raz.
   function sendRemote(params) {
     remote.queue.push(params);
+    if (remote.queue.length > 20) remote.queue.shift();
     if (remote.ready) return flush();
     if (remote.sock) return;
-    remote.sock = wsConnect(remoteUrl(), {
+    remote.state = 'waiting'; remote.since = Date.now();
+    var sock = wsConnect(remoteUrl(), {
       message: function (raw) {
         var m; try { m = JSON.parse(raw); } catch (e) { return; }
         if (m.event === 'ms.channel.connect') {
           if (m.data && m.data.token && String(m.data.token) !== config.remoteToken) { config.remoteToken = String(m.data.token); saveConfig(); }
-          remote.ready = true; flush();
-        } else if (m.event === 'ms.channel.unauthorized') remote.sock.close();
+          remote.ready = true; remote.state = 'ready'; flush();
+        } else if (m.event === 'ms.channel.unauthorized' || m.event === 'ms.channel.timeOut') {
+          remote.state = 'denied'; remote.queue = []; sock.close();
+        }
       },
-      close: function () { remote.sock = null; remote.ready = false; }
+      close: function () {
+        if (remote.sock === sock) { remote.sock = null; remote.ready = false; }
+        if (remote.state === 'ready' || remote.state === 'waiting') remote.state = 'idle';
+      }
     });
+    remote.sock = sock;
+    // bez odpowiedzi przez 45 s — porzuć próbę, żeby następne kliknięcie zaczęło od nowa
+    setTimeout(function () {
+      if (remote.sock === sock && !remote.ready) { remote.state = 'denied'; remote.queue = []; sock.close(); remote.sock = null; }
+    }, 45000);
   }
 
   /* ---------- aplikacje (tizen API) ---------- */
@@ -251,6 +264,7 @@
     if (!isLocal(req)) return send(res, 403, { error: 'Tylko lokalnie' });
 
     if (route === 'GET /api/info') return send(res, 200, { ip: deviceIP, port: PORT, pin: pin, tizen: HAS_TIZEN });
+    if (route === 'GET /api/remote-status') return send(res, 200, { state: remote.state, waitingFor: remote.state === 'waiting' ? Date.now() - remote.since : 0 });
     if (route === 'GET /api/inbox') { var items = inbox; inbox = []; return send(res, 200, { items: items }); }
     if (route === 'GET /api/apps') return listApps().then(function (a) { send(res, 200, { apps: a }); }, fail(res));
     if (route === 'POST /api/launch') return readBody(req).then(function (b) { return launchApp(String(b.id)); })
@@ -358,4 +372,45 @@
   }).listen(PORT, '0.0.0.0', function () {
     console.log('[vice-launcher] serwis na porcie ' + PORT + ', PIN ' + pin);
   });
+}
+
+/*
+ * Samoaktualizacja: TizenBrew podaje ten plik spod adresu bez wersji, który
+ * jsDelivr długo trzyma w pamięci. Dlatego przy starcie pobieramy serwis
+ * z najnowszego taga (adres niezmienny) i uruchamiamy go zamiast tej kopii.
+ * Jeśli coś zawiedzie w 10 s — uruchamia się ta kopia. Na laptopie: od razu lokalnie.
+ */
+(function () {
+  if (typeof tizen === 'undefined' || typeof VL_SERVICE_FRESH !== 'undefined') return viceService();
+  var https = require('https');
+  var started = false;
+  function runLocal() { if (!started) { started = true; viceService(); } }
+  function get(url) {
+    return new Promise(function (ok, fail) {
+      var req = https.get(url, { headers: { 'User-Agent': 'vice-launcher' } }, function (res) {
+        var b = []; res.on('data', function (c) { b.push(c); });
+        res.on('end', function () { if (res.statusCode === 200) ok(Buffer.concat(b).toString('utf8')); else fail(new Error('HTTP ' + res.statusCode)); });
+      });
+      req.on('error', fail);
+      req.setTimeout(6000, function () { req.abort(); fail(new Error('timeout')); });
+    });
+  }
+  function ver(t) { return t.replace(/^v/, '').split('.').map(function (n) { return +n || 0; }); }
+  function newer(a, b) { for (var i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] > b[i]; return false; }
+  setTimeout(runLocal, 10000);
+  get('https://api.github.com/repos/mikolajaksamit/vice-launcher/tags').then(function (body) {
+    var tags = JSON.parse(body).map(function (t) { return t.name; }).filter(function (n) { return /^v\d+\.\d+\.\d+$/.test(n); })
+      .sort(function (a, b) { return newer(ver(a), ver(b)) ? -1 : 1; }).slice(0, 3);
+    function tryNext() {
+      if (!tags.length) throw new Error('brak wersji');
+      return get('https://cdn.jsdelivr.net/gh/mikolajaksamit/vice-launcher@' + tags.shift() + '/service/service.js')
+        .catch(tryNext);
+    }
+    return tryNext();
+  }).then(function (code) {
+    if (started) return;
+    started = true;
+    VL_SERVICE_FRESH = true;
+    try { Function('require', code)(require); } catch (e) { started = false; runLocal(); }
+  }).catch(runLocal);
 })();

@@ -70,6 +70,11 @@ var Platform = (function () {
     return service('/api/key', { key: key });
   }
 
+  function remoteStatus() {
+    if (!IS_TV) return Promise.resolve({ state: 'ready' });
+    return service('/api/remote-status');
+  }
+
   function openInBrowser(url) {
     if (!IS_TV) { window.open(url, '_blank'); return Promise.resolve(); }
     return service('/api/open', { url: url });
@@ -143,7 +148,7 @@ var Platform = (function () {
   }
 
   return {
-    isTV: IS_TV, listApps: listApps, launchApp: launchApp, sendKey: sendKey,
+    isTV: IS_TV, listApps: listApps, launchApp: launchApp, sendKey: sendKey, remoteStatus: remoteStatus,
     openInBrowser: openInBrowser, iconUrl: iconUrl, serviceInfo: serviceInfo, inbox: inbox,
     listModules: listModules, launchModule: launchModule, exit: exit, setAutoLaunch: setAutoLaunch,
     serviceUp: function () { return serviceUp; }

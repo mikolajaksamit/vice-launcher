@@ -236,13 +236,29 @@
     }
     p.then(function (r) {
       if (r === 'mock') toast('Podgląd: uruchomiłbym „' + item.name + '”');
-      else if (item.type === 'input') toast('Przełączam na ' + item.name);
+      else if (item.type === 'input') { toast('Przełączam na ' + item.name + '…'); watchRemote(); }
       render();
     }, function (e) {
       Sounds.play('error');
       toast('Nie udało się: ' + item.name + (e && e.message ? ' (' + e.message + ')' : ''), 4000);
       render();
     });
+  }
+
+  // Pierwsze przełączenie wejścia wymaga zgody w okienku telewizora — pokaż, co się dzieje.
+  function watchRemote() {
+    var tries = 0;
+    (function check() {
+      Platform.remoteStatus().then(function (st) {
+        if (st.state === 'waiting') {
+          toast('Zatwierdź na telewizorze dostęp dla „Vice Launcher” (okienko u góry/dole ekranu)', 4500);
+          if (++tries < 15) setTimeout(check, 3000);
+        } else if (st.state === 'denied') {
+          Sounds.play('error');
+          toast('Telewizor nie dał dostępu. Ustawienia → Ogólne → Menedżer urządzeń zewnętrznych → Menedżer połączeń urządzeń', 9000);
+        }
+      }, function () {});
+    })();
   }
 
   function togglePin(item) {
