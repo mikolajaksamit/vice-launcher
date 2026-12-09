@@ -13,7 +13,7 @@ Ekran startowy dla telewizorów Samsung (Tizen) w klimacie Vice City, działają
 ## Instalacja na TV
 
 1. Zainstaluj TizenBrew (Developer Mode włączony, Host PC IP = `127.0.0.1`).
-2. TizenBrew → **Module Manager** → **Add GitHub module** → wpisz `<użytkownik>/vice-launcher`.
+2. TizenBrew → **Module Manager** → **Add GitHub module** → wpisz `mikolajaksamit/vice-launcher`.
 3. Opcjonalnie ustaw Vice Launcher jako moduł uruchamiany automatycznie.
 4. Przy pierwszym przełączeniu HDMI telewizor zapyta o zgodę dla „Vice Launcher” — zaakceptuj.
 
