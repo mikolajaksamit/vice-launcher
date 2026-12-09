@@ -191,3 +191,12 @@ main { position: absolute; left: 110px; right: 110px; top: 290px; }
 .lite .row.below { opacity: .55; transition: none; }
 .lite #clock { filter: none; }
 .lite #bg-glow { display: none; }
+
+/* =================== STAŁE TŁO (najszybsze) =================== */
+.static-bg #sky-day, .static-bg #sky-night, .static-bg #moon, .static-bg #clouds, .static-bg #overcast,
+.static-bg #rain, .static-bg #snow, .static-bg #flash, .static-bg #sea-day, .static-bg #sea-night,
+.static-bg #bg-glow { display: none; }
+.static-bg #rows, .static-bg .row-tiles, .static-bg #ui { will-change: auto; }
+.static-bg .tile { transition-duration: .1s; }
+.static-bg #rows { transition-duration: .18s; }
+.static-bg .row-tiles { transition-duration: .15s; }

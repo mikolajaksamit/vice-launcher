@@ -7,7 +7,8 @@
 
   /* =================== stan (zapisywany w TV) =================== */
   var STORE_KEY = 'vicelauncher.v1';
-  var DEFAULT_SETTINGS = { sounds: true, saver: 5, ps5: 'KEY_HDMI2', weatherFx: true, autostart: false, effects: Platform.isTV ? 'lite' : 'full' };
+  var DEFAULT_SETTINGS = { sounds: true, saver: 5, ps5: 'KEY_HDMI2', weatherFx: true, autostart: false, effects: Platform.isTV ? 'lite' : 'full',
+    background: Platform.isTV ? 'static' : 'live' };
   var state = { favorites: null, recent: [], hidden: [], settings: {} };
   try {
     var saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
@@ -308,6 +309,8 @@
       { label: 'Dźwięki', key: 'sounds', values: [true, false], value: function () { return state.settings.sounds ? 'Włączone' : 'Wyłączone'; } },
       { label: 'Wygaszacz ekranu', key: 'saver', values: [5, 10, 15, 0], value: function () { return state.settings.saver ? 'Po ' + state.settings.saver + ' min' : 'Wyłączony'; } },
       { label: 'PlayStation 5 podłączone do', key: 'ps5', values: ['KEY_HDMI1', 'KEY_HDMI2', 'KEY_HDMI3', 'KEY_HDMI4'], value: function () { return state.settings.ps5.replace('KEY_HDMI', 'HDMI '); } },
+      { label: 'Tło', key: 'background', values: ['static', 'live'],
+        value: function () { return state.settings.background === 'static' ? 'Stały zachód słońca' : 'Żywe niebo (pora dnia, pogoda)'; } },
       { label: 'Efekty (płynność)', key: 'effects', values: ['lite', 'full'],
         value: function () { return state.settings.effects === 'lite' ? 'Lekkie — szybsze' : 'Pełne'; } },
       { label: 'Pogoda na niebie', key: 'weatherFx', values: [true, false], value: function () { return state.settings.weatherFx ? 'Włączona' : 'Wyłączona'; } },
@@ -463,6 +466,8 @@
 
   function applySettings() {
     stage.classList.toggle('lite', state.settings.effects === 'lite');
+    Sky.setStatic(state.settings.background === 'static');
+    if (weather) showWeather(weather);
     Sounds.setEnabled(state.settings.sounds);
     Sky.setEnabled(state.settings.weatherFx);
     render();
@@ -614,6 +619,7 @@
     var q = {}; location.search.slice(1).split('&').forEach(function (kv) { var a = kv.split('='); if (a[0]) q[a[0]] = decodeURIComponent(a[1] || ''); });
     if (q.h) Clock.offset = parseFloat(q.h) * 3600e3;
     if (q.wx) weatherMock = +q.wx;
+    if (q.bg) { state.settings.background = q.bg; Sky.setStatic(q.bg === 'static'); }
     if (q.panel || q.saver) setTimeout(function () {
       if (q.panel === 'phone') openPhone(); else if (q.panel === 'settings') openSettings();
       if (q.saver) enterSaver();
@@ -623,6 +629,7 @@
   /* =================== start =================== */
   Sky.init();
   stage.classList.toggle('lite', state.settings.effects === 'lite');
+  Sky.setStatic(state.settings.background === 'static');
   Sounds.setEnabled(state.settings.sounds);
   Sky.setEnabled(state.settings.weatherFx);
   tickClock();

@@ -71,10 +71,26 @@ var Sky = (function () {
     });
   }
 
-  var last = null;
+  var last = null, staticMode = false;
+
+  // Stałe tło: zachód słońca w jednym miejscu, bez animacji i bez przeliczeń
+  function setStatic(on) {
+    staticMode = on;
+    document.getElementById('stage').classList.toggle('static-bg', on);
+    if (!on) return update();
+    ['sun', 'sun-glow'].forEach(function (id) {
+      var el = $(id);
+      el.style.left = '1290px'; el.style.top = '790px';
+      el.style.width = el.style.height = '380px';
+      el.style.marginLeft = el.style.marginTop = '-190px';
+      el.style.opacity = 1; el.style.filter = '';
+    });
+  }
+
   function update() {
     var p = sunPosition(Clock.now(), LAT, LON);
     last = p;
+    if (staticMode) return p;
     var high = clamp(p.elev / 30, 0, 1);
     var size = 360 - high * 140;
     var x = azToX(p.az), y = elevToY(p.elev);
@@ -120,6 +136,7 @@ var Sky = (function () {
   // fx: clear | partly | clouds | fog | rain | snow | storm
   function setWeather(fx, cloud) {
     weatherFx = fx || 'clear';
+    if (staticMode) { cloudAmount = 0; return; }
     cloudAmount = cloud == null ? 0 : clamp(cloud / 100, 0, 1);
     if (weatherFx === 'fog') cloudAmount = Math.max(cloudAmount, 0.6);
     if (weatherFx === 'rain' || weatherFx === 'snow' || weatherFx === 'storm') cloudAmount = Math.max(cloudAmount, 0.8);
@@ -151,6 +168,6 @@ var Sky = (function () {
 
   function init() { buildStars(); buildClouds(); buildSnow(); update(); }
 
-  return { init: init, update: update, setWeather: setWeather, setEnabled: setEnabled,
+  return { init: init, update: update, setWeather: setWeather, setEnabled: setEnabled, setStatic: setStatic,
            position: function () { return last; } };
 })();
